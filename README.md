@@ -335,7 +335,7 @@ docker compose exec db mysqldump -u root -p ips > backup.sql  # Manual DB backup
 
 ```
 ips4-docker-stack/
-├── .github/workflows/        # CI: co-author check, Docker image publishing
+├── .github/workflows/        # CI: co-author check
 ├── compose.yaml              # Main Docker Compose config
 ├── compose.override.yaml     # Local overrides - gitignored (see Local Development)
 ├── .env                      # Environment config (gitignored)
