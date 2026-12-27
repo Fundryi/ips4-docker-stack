@@ -36,6 +36,8 @@ To build from source instead of pulling pre-built images:
 docker compose up -d --build
 ```
 
+The stack runs on linux/amd64 only. The PHP image loads the x86-64 ionCube Loader, also when you build it yourself.
+
 ## Services
 
 | Service | Description | Profile | Port |
@@ -69,8 +71,8 @@ docker compose up -d --build
 | `MYSQL_PASSWORD` | - | MySQL user password (required) |
 | `MYSQL_ROOT_PASSWORD` | - | MySQL root password (required) |
 | `HTTP_PORT` | `80` | HTTP port |
-| `HTTPS_PORT` | `443` | HTTPS port |
-| `COMPOSE_PROFILES` | `http` | Comma-separated profiles (see below) |
+| `HTTPS_PORT` | `443` | HTTPS port. The `https` profile redirects to 443, whatever is set here |
+| `COMPOSE_PROFILES` | `http,cron,backup` | Comma-separated profiles (see below) |
 | `DOMAIN` | `example.com` | Domain for SSL certificate |
 | `CERTBOT_EMAIL` | - | Email for Let's Encrypt notifications |
 | `CLOUDFLARE_API_TOKEN` | - | Cloudflare API token for DNS challenge |
@@ -80,7 +82,14 @@ docker compose up -d --build
 
 ### PHP / PHP-FPM Tuning (optional)
 
-Baked defaults in `php/php.ini` and `php/www.conf` are production-ready for IPS4. Override at runtime by setting any of the vars below on the `php` service (via `.env` — compose only forwards what's listed, see `compose.override.yaml` for wiring). Unset vars = baked defaults apply.
+Baked defaults in `php/php.ini` and `php/www.conf` are production-ready for IPS4. Override at runtime by setting any of the vars below on the `php` service in a `compose.override.yaml` in the project root. A line in `.env` alone has no effect. Unset vars = baked defaults apply.
+
+```yaml
+services:
+  php:
+    environment:
+      PHP_MEMORY_LIMIT: 2048M
+```
 
 | Variable | Maps to | Baked default |
 |----------|---------|---------------|
@@ -163,10 +172,10 @@ Best for local domains, internal networks, or when port 80 isn't available.
    CLOUDFLARE_API_TOKEN=your_cloudflare_api_token
    ```
 
-3. **Run the SSL script:**
+3. **Run the SSL script** (with sudo, the certificate files belong to root):
    ```bash
    chmod +x scripts/init-ssl.sh
-   ./scripts/init-ssl.sh
+   sudo ./scripts/init-ssl.sh
    docker compose up -d
    ```
 
@@ -181,16 +190,16 @@ Traditional method - requires port 80 to be publicly accessible.
    # Leave CLOUDFLARE_API_TOKEN empty
    ```
 
-2. **Run the SSL script:**
+2. **Run the SSL script** (with sudo, the certificate files belong to root):
    ```bash
    chmod +x scripts/init-ssl.sh
-   ./scripts/init-ssl.sh
+   sudo ./scripts/init-ssl.sh
    docker compose up -d
    ```
 
 ### Auto-Renewal
 
-Certificates are automatically renewed daily. No cron jobs needed.
+The `certbot` service checks the certificate once a day and renews it in time. Nginx loads the new one within 24 hours. No cron jobs needed.
 
 ### Toggle HTTP/HTTPS
 
@@ -241,7 +250,7 @@ The base `compose.yaml` uses `DATA_DIR` (default `/srv/docker-data/ips4/`) for p
 | Data location | `DATA_DIR` (default `/srv/docker-data/ips4/`) | `./data/` in project dir |
 | Override file | Not present | `compose.override.yaml` |
 | Files editable via | Server filesystem | Windows Explorer / VS Code |
-| SSL setup | `./scripts/init-ssl.sh` | Certbot via Docker (see below) |
+| SSL setup | `./scripts/init-ssl.sh` | Not needed, use HTTP (step 2 below) |
 
 Docker Compose automatically loads `compose.override.yaml` when present — no extra flags needed. The override is gitignored so it never affects production.
 
@@ -296,6 +305,14 @@ services:
       - ./data/ssl:/etc/letsencrypt
       - ./data/certbot/www:/var/www/certbot
       - ./data/certbot/logs:/var/log/letsencrypt
+
+  cron:
+    volumes:
+      - ./data/ips:/var/www/html
+
+  db-backup:
+    volumes:
+      - ./data/backups/mysql:/backups
 ```
 
 **2. Set HTTP mode** in `.env` (simplest for local):
@@ -369,9 +386,9 @@ ips4-docker-stack/
 | Default nginx page | Ensure IPS4 files are in your data directory's `ips/` folder |
 | 403 on fresh deploy | The `web-init` service seeds placeholder files automatically — check `docker compose logs web-init` |
 | Database connection failed | Check `docker compose ps db` and verify `.env` passwords |
-| SSL errors | Run `bash scripts/fix-ssl.sh` to diagnose and fix |
-| SSL "No such authorization" | Run `bash scripts/fix-ssl.sh` then `bash scripts/init-ssl.sh` |
-| Port in use | Change `HTTP_PORT` or `HTTPS_PORT` in `.env` |
+| SSL errors | Run `sudo bash scripts/fix-ssl.sh` to diagnose and fix |
+| SSL "No such authorization" | Run `sudo bash scripts/fix-ssl.sh` then `sudo bash scripts/init-ssl.sh` |
+| Port in use | Change `HTTP_PORT` in `.env`. The `https` profile needs ports 80 and 443 |
 | Permission denied (IPS files) | Run `sudo chown -R 33:33 $DATA_DIR/ips/` (Linux) |
 | Permission denied (scripts) | Run `chmod +x scripts/*.sh` or use `bash scripts/...` |
 | Tunnel can't reach nginx | Ensure `http` profile is active alongside `tunnel` |
