@@ -10,9 +10,6 @@
 
 set -e
 
-# Data directory (standard location for persistent Docker data)
-DATA_DIR="/srv/docker-data/ips4"
-
 # Parse flags
 STAGING=false
 FORCE=false
@@ -49,9 +46,10 @@ enable_https() {
 # Try to read from .env file if it exists
 if [ -f .env ]; then
     # Source variables from .env file
-    export $(grep -v '^#' .env | grep -E '^(DATA_DIR|DOMAIN|CERTBOT_EMAIL|CLOUDFLARE_API_TOKEN)=.' | xargs 2>/dev/null) || true
+    export $(grep -v '^#' .env | grep -E '^(IPS_VERSION|DATA_DIR|DOMAIN|CERTBOT_EMAIL|CLOUDFLARE_API_TOKEN)=.' | xargs 2>/dev/null) || true
 fi
 
+DATA_DIR="${DATA_DIR:-/srv/docker-data/ips${IPS_VERSION:-4}}"
 [[ "$DATA_DIR" = /* ]] || DATA_DIR="$PWD/$DATA_DIR"
 
 # Use provided arguments or fall back to .env values

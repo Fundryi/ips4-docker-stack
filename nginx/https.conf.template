@@ -97,12 +97,12 @@ server {
     application/atom+xml
     image/svg+xml;
 
-  # IPS4 REST API — route to api/index.php
+  # IPS REST API — route to api/index.php
   location /api/ {
     try_files $uri $uri/ /api/index.php?$args;
   }
 
-  # IPS4 friendly URLs
+  # IPS friendly URLs
   location / {
     try_files $uri $uri/ /index.php?$args;
   }

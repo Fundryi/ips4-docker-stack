@@ -1,5 +1,8 @@
-# PHP 8.2 only. 8.1 is no longer supported; the version is intentionally not a build arg.
-FROM php:8.2-fpm-bookworm
+# The IPS version decides the PHP version, IPS 4 does not run on PHP 8.3 or newer
+ARG IPS_VERSION=4
+FROM php:8.2-fpm-bookworm AS ips4
+FROM php:8.4-fpm-bookworm AS ips5
+FROM ips${IPS_VERSION}
 
 # Install system dependencies
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -50,8 +53,9 @@ RUN curl -fSL "https://github.com/phpredis/phpredis/archive/refs/tags/${PHPREDIS
 # Install ionCube Loader (required for encoded XENNTEC app releases)
 RUN curl -fSL https://downloads.ioncube.com/loader_downloads/ioncube_loaders_lin_x86-64.tar.gz -o /tmp/ioncube.tar.gz \
     && tar -xzf /tmp/ioncube.tar.gz -C /tmp \
-    && cp /tmp/ioncube/ioncube_loader_lin_8.2.so "$(php -r 'echo ini_get("extension_dir");')/" \
-    && echo "zend_extension=ioncube_loader_lin_8.2.so" > /usr/local/etc/php/conf.d/00-ioncube.ini \
+    && loader="ioncube_loader_lin_$(php -r 'echo PHP_MAJOR_VERSION.".".PHP_MINOR_VERSION;').so" \
+    && cp "/tmp/ioncube/$loader" "$(php -r 'echo ini_get("extension_dir");')/" \
+    && echo "zend_extension=$loader" > /usr/local/etc/php/conf.d/00-ioncube.ini \
     && rm -rf /tmp/ioncube /tmp/ioncube.tar.gz
 
 # Create PHP session directory with proper ownership
@@ -75,7 +79,7 @@ HEALTHCHECK --interval=30s --timeout=10s --retries=3 \
     CMD SCRIPT_NAME=/status SCRIPT_FILENAME=/status REQUEST_METHOD=GET cgi-fcgi -bind -connect 127.0.0.1:9000 || exit 1
 
 COPY docker-entrypoint.sh /usr/local/bin/ips-entrypoint.sh
-RUN chmod +x /usr/local/bin/ips-entrypoint.sh
+RUN sed -i 's/\r$//' /usr/local/bin/ips-entrypoint.sh && chmod +x /usr/local/bin/ips-entrypoint.sh
 
 ENTRYPOINT ["/usr/local/bin/ips-entrypoint.sh"]
 CMD ["php-fpm"]

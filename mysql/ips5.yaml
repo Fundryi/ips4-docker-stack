@@ -1,0 +1,4 @@
+services:
+  db:
+    # With the binary log, commits are too slow for IPS5 on a local network: AdminCP logins get lost
+    command: ["--skip-log-bin"]
