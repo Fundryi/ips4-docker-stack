@@ -155,11 +155,13 @@ services:
     image: certbot/dns-cloudflare:latest
     environment:
       - CLOUDFLARE_API_TOKEN=${CLOUDFLARE_API_TOKEN:-}
+      - DOMAIN=${DOMAIN}
     volumes:
       - ${DATA_DIR:-/srv/docker-data/ips4}/ssl:/etc/letsencrypt
       - ${DATA_DIR:-/srv/docker-data/ips4}/certbot/www:/var/www/certbot
       - ${DATA_DIR:-/srv/docker-data/ips4}/certbot/logs:/var/log/letsencrypt
-    entrypoint: "/bin/sh -c 'trap exit TERM; while :; do if [ -n \"$$CLOUDFLARE_API_TOKEN\" ]; then certbot renew --dns-cloudflare --dns-cloudflare-credentials /etc/letsencrypt/cloudflare.ini; else certbot renew --webroot -w /var/www/certbot; fi; sleep 24h & wait $${!}; done;'"
+    # nginx reads the two copies in ssl/, certbot renews only live/. Without the cp the site serves an expired certificate.
+    entrypoint: "/bin/sh -c 'trap exit TERM; while :; do if [ -n \"$$CLOUDFLARE_API_TOKEN\" ]; then certbot renew --dns-cloudflare --dns-cloudflare-credentials /etc/letsencrypt/cloudflare.ini; else certbot renew --webroot -w /var/www/certbot; fi; if [ -f \"/etc/letsencrypt/live/$$DOMAIN/fullchain.pem\" ]; then cp -L \"/etc/letsencrypt/live/$$DOMAIN/fullchain.pem\" /etc/letsencrypt/fullchain.pem; cp -L \"/etc/letsencrypt/live/$$DOMAIN/privkey.pem\" /etc/letsencrypt/privkey.pem; chmod 600 /etc/letsencrypt/privkey.pem; fi; sleep 24h & wait $${!}; done;'"
     restart: unless-stopped
     depends_on:
       - nginx-https
