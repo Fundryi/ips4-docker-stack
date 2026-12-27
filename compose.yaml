@@ -227,8 +227,8 @@ services:
       - -c
       - |
         if [ -z "$$IPS_TASK_KEY" ]; then
-          echo "cron: IPS_TASK_KEY is not set. Copy the key from ACP > Advanced Configuration > Tasks into .env"
-          exit 1
+          echo "cron: IPS_TASK_KEY is not set. Copy the key from ACP > Advanced Configuration > Tasks into .env, then run: docker compose up -d"
+          exec sleep infinity
         fi
         echo "cron: waiting for DB..."
         until php -r "require '/var/www/html/conf_global.php'; new mysqli(\$$INFO['sql_host'], \$$INFO['sql_user'], \$$INFO['sql_pass'], \$$INFO['sql_database'], \$$INFO['sql_port']);" 2>/dev/null; do
