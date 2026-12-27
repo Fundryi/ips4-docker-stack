@@ -251,6 +251,8 @@ Access your IPS instance externally without opening ports. The tunnel auto-provi
 
 **Priority:** `CLOUDFLARE_TUNNEL_TOKEN` (direct) > `CLOUDFLARE_TUNNEL_API_TOKEN` (auto-provision) > quick tunnel (random URL).
 
+> Use an API token of the Cloudflare account that holds the zone; a tunnel token stops working when the zone moves to another account. For the DNS-challenge `CLOUDFLARE_API_TOKEN`: certbot renewals read `ssl/cloudflare.ini`, so changing `.env` alone does not swap the token.
+
 1. **Configure `.env`:**
    ```bash
    COMPOSE_PROFILES=http,tunnel,cron,backup

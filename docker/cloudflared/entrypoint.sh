@@ -43,7 +43,7 @@ CT="Content-Type: application/json"
 
 # Step 1: Get Zone ID + Account ID (from zone response — avoids /accounts permission issues)
 echo "  [1/4] Fetching zone and account info for $ZONE..."
-ZONES=$(curl -sf -H "$AUTH" "https://api.cloudflare.com/client/v4/zones?name=$ZONE")
+ZONES=$(curl -sf -H "$AUTH" "https://api.cloudflare.com/client/v4/zones?name=$ZONE&status=active")
 ZONE_ID=$(echo "$ZONES" | jq -r '.result[0].id // empty')
 ACCOUNT_ID=$(echo "$ZONES" | jq -r '.result[0].account.id // empty')
 if [ -z "$ZONE_ID" ] || [ -z "$ACCOUNT_ID" ]; then
