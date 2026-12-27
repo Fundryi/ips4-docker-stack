@@ -1,9 +1,10 @@
+<?php $ips = PHP_VERSION_ID >= 80400 ? 5 : 4; ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>IPS4 Docker Stack</title>
+    <title>IPS<?= $ips ?> Docker Stack</title>
     <style>
         :root {
             --primary: #6366f1;
@@ -229,7 +230,7 @@
                     <line x1="12" y1="22.08" x2="12" y2="12"/>
                 </svg>
             </div>
-            <h1>IPS4 Docker Stack</h1>
+            <h1>IPS<?= $ips ?> Docker Stack</h1>
             <p class="subtitle">Production-ready Invision Community deployment</p>
         </header>
 
@@ -237,7 +238,11 @@
             <span class="alert-icon">&#9432;</span>
             <div class="alert-content">
                 <div class="alert-title">Check Requirements</div>
-                <div class="alert-text"><a href="ips4.php">Run the server requirements checker</a> before installing IPS4.</div>
+                <?php if ($ips === 5): ?>
+                <div class="alert-text">The IPS5 installer checks the server in its first step. Copy the IPS5 files here, then open <a href="admin/install/">/admin/install/</a>.</div>
+<?php else: ?>
+                <div class="alert-text"><a href="ips4.php">Run the server requirements checker</a> before installing IPS4. Copy the IPS4 files here, then open <a href="admin/install/">/admin/install/</a>.</div>
+<?php endif; ?>
             </div>
         </div>
 
@@ -253,19 +258,19 @@
             <h2><span>&#128218;</span> Installation Steps</h2>
             <div class="steps">
                 <div class="step">
-                    <h3>Download IPS4</h3>
+                    <h3>Download IPS<?= $ips ?></h3>
                     <p>Get your licensed copy from the <a href="https://invisioncommunity.com/clientarea/" target="_blank" style="color: var(--info)">Invision Community client area</a>.</p>
                 </div>
                 <div class="step">
                     <h3>Extract Files</h3>
-                    <p>Upload all IPS4 files to the <code>ips</code> folder in your <code>DATA_DIR</code> (set in <code>.env</code>, default <code>/srv/docker-data/ips4</code>).</p>
+                    <p>Upload all IPS<?= $ips ?> files to the <code>ips</code> folder in your <code>DATA_DIR</code> (set in <code>.env</code>, default <code>/srv/docker-data/ips<?= $ips ?></code>).</p>
                     <pre><code>DATA_DIR/ips/
 ├── index.php
 ├── applications/
 ├── system/
 └── uploads/</code></pre>
                     <p>On Linux, make the web server user the owner:</p>
-                    <pre><code>sudo chown -R 33:33 /srv/docker-data/ips4/ips</code></pre>
+                    <pre><code>sudo chown -R 33:33 /srv/docker-data/ips<?= $ips ?>/ips</code></pre>
                 </div>
                 <div class="step">
                     <h3>Configure Environment</h3>
@@ -286,7 +291,7 @@ MYSQL_ROOT_PASSWORD=your_secure_root_password</code></pre>
                 </div>
                 <div class="step">
                     <h3>Run Installer</h3>
-                    <p>Open your browser and complete the IPS4 setup wizard.</p>
+                    <p>Open your browser and complete the IPS<?= $ips ?> setup wizard.</p>
                     <table class="config-table">
                         <tr><th>Setting</th><th>Value</th></tr>
                         <tr><td>Database Host</td><td>db</td></tr>
@@ -297,7 +302,7 @@ MYSQL_ROOT_PASSWORD=your_secure_root_password</code></pre>
                 </div>
                 <div class="step">
                     <h3>Enable Redis Cache</h3>
-                    <p>In AdminCP: <strong>System &gt; Advanced Configuration &gt; Caching</strong></p>
+                    <p>In AdminCP: <strong>System &gt; <?= $ips === 5 ? 'Settings &gt; Advanced Configuration &gt; Data Storage' : 'Advanced Configuration &gt; Caching' ?></strong></p>
                     <table class="config-table">
                         <tr><th>Setting</th><th>Value</th></tr>
                         <tr><td>Method</td><td>Redis</td></tr>
@@ -311,14 +316,14 @@ MYSQL_ROOT_PASSWORD=your_secure_root_password</code></pre>
         <div class="card">
             <h2><span>&#9881;</span> Stack Info</h2>
             <p style="color: var(--text-muted); font-size: 14px; margin-bottom: 16px;">
-                Once IPS4 is installed, access this page at <code>/setup.php</code>. Your data persists in <code>DATA_DIR</code>.
+                Once IPS<?= $ips ?> is installed, access this page at <code>/setup.php</code>. Your data persists in <code>DATA_DIR</code>.
             </p>
             <span class="badge badge-success">
                 <span>&#10003;</span> All services running
             </span>
             <div class="tech-stack">
                 <span class="tech">Nginx</span>
-                <span class="tech">PHP-FPM 8.2</span>
+                <span class="tech">PHP-FPM <?= PHP_VERSION ?></span>
                 <span class="tech">MySQL 8.4</span>
                 <span class="tech">Redis 7</span>
                 <span class="tech">Let's Encrypt</span>
