@@ -33,6 +33,19 @@ while [[ "$1" == --* ]]; do
     esac
 done
 
+# Switch http to https in COMPOSE_PROFILES and keep the other profiles
+enable_https() {
+    if grep -q "^COMPOSE_PROFILES=" .env; then
+        sed -i -E "/^COMPOSE_PROFILES=/{s/\bhttp\b/https/;/\bhttps\b/!s/=[\"']?/&https,/;s/,([\"']?)\$/\1/}" .env
+    else
+        printf '\nCOMPOSE_PROFILES=https\n' >> .env
+    fi
+    echo "    $(grep '^COMPOSE_PROFILES=' .env)"
+    if grep -qE '^COMPOSE_PROFILES=.*\btunnel([^-]|$)' .env; then
+        echo "    Warning: the tunnel profile needs http and does not start with https. Remove one of the two."
+    fi
+}
+
 # Try to read from .env file if it exists
 if [ -f .env ]; then
     # Source variables from .env file
@@ -115,13 +128,7 @@ if [ -f "$CERT_PATH" ] && [ "$FORCE" = false ]; then
 
         echo "==> Enabling HTTPS in .env..."
         if [ -f .env ]; then
-            if grep -q "^COMPOSE_PROFILES=" .env; then
-                sed -i 's/^COMPOSE_PROFILES=.*/COMPOSE_PROFILES=https/' .env
-                echo "    Set COMPOSE_PROFILES=https"
-            else
-                echo "COMPOSE_PROFILES=https" >> .env
-                echo "    Added COMPOSE_PROFILES=https"
-            fi
+            enable_https
         fi
 
         echo ""
@@ -215,13 +222,7 @@ echo "    Certificate files copied to $DATA_DIR/ssl/"
 
 echo "==> Enabling HTTPS in .env..."
 if [ -f .env ]; then
-    if grep -q "^COMPOSE_PROFILES=" .env; then
-        sed -i 's/^COMPOSE_PROFILES=.*/COMPOSE_PROFILES=https/' .env
-        echo "    Set COMPOSE_PROFILES=https"
-    else
-        echo "COMPOSE_PROFILES=https" >> .env
-        echo "    Added COMPOSE_PROFILES=https"
-    fi
+    enable_https
 else
     echo "    Warning: .env file not found. Create it from .env.example and set COMPOSE_PROFILES=https"
 fi

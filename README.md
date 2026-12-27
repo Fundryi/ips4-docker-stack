@@ -194,14 +194,16 @@ Certificates are automatically renewed daily. No cron jobs needed.
 
 ### Toggle HTTP/HTTPS
 
-Edit `.env`:
+In `.env`, change `http` to `https` in `COMPOSE_PROFILES` (or back) and keep the other profiles. `init-ssl.sh` does this for you.
 ```bash
-# HTTP only
-COMPOSE_PROFILES=http
+# HTTP
+COMPOSE_PROFILES=http,cron,backup
 
-# HTTPS enabled
-COMPOSE_PROFILES=https
+# HTTPS
+COMPOSE_PROFILES=https,cron,backup
 ```
+
+Use only one of the two. The `tunnel` profile needs `http`, it does not work with `https`.
 
 Then restart: `docker compose down && docker compose up -d`
 
