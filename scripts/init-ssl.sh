@@ -36,8 +36,10 @@ done
 # Try to read from .env file if it exists
 if [ -f .env ]; then
     # Source variables from .env file
-    export $(grep -v '^#' .env | grep -E '^(DOMAIN|CERTBOT_EMAIL|CLOUDFLARE_API_TOKEN)=' | xargs 2>/dev/null) || true
+    export $(grep -v '^#' .env | grep -E '^(DATA_DIR|DOMAIN|CERTBOT_EMAIL|CLOUDFLARE_API_TOKEN)=.' | xargs 2>/dev/null) || true
 fi
+
+[[ "$DATA_DIR" = /* ]] || DATA_DIR="$PWD/$DATA_DIR"
 
 # Use provided arguments or fall back to .env values
 DOMAIN=${1:-$DOMAIN}

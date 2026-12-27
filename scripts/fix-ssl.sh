@@ -13,6 +13,11 @@ set -e
 # Data directory (standard location for persistent Docker data)
 DATA_DIR="/srv/docker-data/ips4"
 
+if [ -f .env ]; then
+    export $(grep -v '^#' .env | grep -E '^DATA_DIR=.' | xargs 2>/dev/null) || true
+fi
+[[ "$DATA_DIR" = /* ]] || DATA_DIR="$PWD/$DATA_DIR"
+
 echo "==> SSL Fix Script"
 echo "==> Data directory: $DATA_DIR"
 echo ""
