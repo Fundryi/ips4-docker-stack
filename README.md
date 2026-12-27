@@ -332,14 +332,18 @@ Your IPS4 files in `data/ips/` are now served directly. Open `http://localhost`.
 ## IPS4 Installation
 
 1. Extract IPS4 files to your data directory (`DATA_DIR/ips/` or `data/ips/` locally)
-2. Visit `http://yourdomain.com`
-3. Use these database settings:
+2. On Linux, make the web server user the owner, otherwise the installer cannot write (put your `DATA_DIR` in the path):
+   ```bash
+   sudo chown -R 33:33 /srv/docker-data/ips4/ips
+   ```
+3. Visit `http://yourdomain.com`
+4. Use these database settings:
    - **Host:** `db`
    - **Database:** `ips`
    - **User:** `ips`
    - **Password:** Your `MYSQL_PASSWORD`
 
-4. Enable Redis caching in AdminCP:
+5. Enable Redis caching in AdminCP:
    - **Host:** `redis`
    - **Port:** `6379`
 

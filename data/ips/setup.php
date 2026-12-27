@@ -258,12 +258,14 @@
                 </div>
                 <div class="step">
                     <h3>Extract Files</h3>
-                    <p>Upload all IPS4 files to <code>./data/ips/</code></p>
-                    <pre><code>data/ips/
+                    <p>Upload all IPS4 files to the <code>ips</code> folder in your <code>DATA_DIR</code> (set in <code>.env</code>, default <code>/srv/docker-data/ips4</code>).</p>
+                    <pre><code>DATA_DIR/ips/
 ├── index.php
 ├── applications/
 ├── system/
 └── uploads/</code></pre>
+                    <p>On Linux, make the web server user the owner:</p>
+                    <pre><code>sudo chown -R 33:33 /srv/docker-data/ips4/ips</code></pre>
                 </div>
                 <div class="step">
                     <h3>Configure Environment</h3>
@@ -279,7 +281,7 @@ MYSQL_ROOT_PASSWORD=your_secure_root_password</code></pre>
                 <div class="step">
                     <h3>Enable SSL (Optional)</h3>
                     <p>Set <code>DOMAIN</code> and <code>CERTBOT_EMAIL</code> in <code>.env</code>, then run:</p>
-                    <pre><code>./scripts/init-ssl.sh</code></pre>
+                    <pre><code>sudo ./scripts/init-ssl.sh</code></pre>
                     <p>The script reads your domain from <code>.env</code> and sets up Let's Encrypt automatically.</p>
                 </div>
                 <div class="step">
@@ -309,7 +311,7 @@ MYSQL_ROOT_PASSWORD=your_secure_root_password</code></pre>
         <div class="card">
             <h2><span>&#9881;</span> Stack Info</h2>
             <p style="color: var(--text-muted); font-size: 14px; margin-bottom: 16px;">
-                Once IPS4 is installed, access this page at <code>/setup.php</code>. Your data persists in <code>./data/</code> directory.
+                Once IPS4 is installed, access this page at <code>/setup.php</code>. Your data persists in <code>DATA_DIR</code>.
             </p>
             <span class="badge badge-success">
                 <span>&#10003;</span> All services running
