@@ -61,7 +61,7 @@ services:
       - sh
       - -c
       - |
-        if [ ! -f /data/index.html ]; then
+        if [ ! -f /data/index.html ] && [ ! -f /data/index.php ]; then
           cp /seed/* /data/
           echo "web-init: seeded placeholder files"
         else
