@@ -2,6 +2,9 @@
 
 Production-ready Docker Compose setup for Invision Community (IPS4) with MySQL 8.4, Redis 7, PHP-FPM 8.2, Nginx, and automatic SSL via Let's Encrypt.
 
+> **Invision Community 5:** use the [`ips5` branch](https://github.com/Fundryi/ips4-docker-stack/tree/ips5) (PHP 8.4): `git clone -b ips5 https://github.com/Fundryi/ips4-docker-stack.git ips5-docker-stack`.
+> This branch (`main`) is for Invision Community 4 (PHP 8.2). Both can run on one server.
+
 ## Features
 
 - **Full IPS4 Support** - PHP 8.2 with all required extensions + ionCube Loader
