@@ -1,18 +1,24 @@
-# IPS4 Docker Stack
+# IPS4 and IPS5 Docker Stack
 
-Production-ready Docker Compose setup for Invision Community (IPS4) with MySQL 8.4, Redis 7, PHP-FPM 8.2, Nginx, and automatic SSL via Let's Encrypt.
+Production-ready Docker Compose setup for Invision Community 4 and 5 with MySQL 8.4, Redis 7, PHP-FPM, Nginx, and automatic SSL via Let's Encrypt.
 
-> **Invision Community 5:** use the [`ips5` branch](https://github.com/Fundryi/ips4-docker-stack/tree/ips5) (PHP 8.4): `git clone -b ips5 https://github.com/Fundryi/ips4-docker-stack.git ips5-docker-stack`.
-> This branch (`main`) is for Invision Community 4 (PHP 8.2). Both can run on one server.
+## Choose the Version
+
+| `IPS_VERSION` | Invision Community | PHP | PHP image | Default data folder |
+|---------------|--------------------|-----|-----------|---------------------|
+| `4` (default) | 4.7 | 8.2 | `php:ips4` | `/srv/docker-data/ips4` |
+| `5` | 5 | 8.4 | `php:ips5` | `/srv/docker-data/ips5` |
+
+Set `IPS_VERSION` in `.env` once, for a new site. It does not upgrade a site. Without the line the stack runs version 4. For version 5 MySQL runs without the binary log, everything else is the same. Both versions can run [on one server](#ips4-and-ips5-on-one-server).
 
 ## Features
 
-- **Full IPS4 Support** - PHP 8.2 with all required extensions + ionCube Loader
+- **Full IPS4 and IPS5 Support** - PHP 8.2 or 8.4 with all required extensions + ionCube Loader
 - **High Performance** - Redis caching, OPcache, optimized MySQL
 - **Automatic SSL** - Let's Encrypt with auto-renewal (DNS or HTTP challenge)
 - **Cloudflare Tunnel** - External access without opening ports, with auto-provisioning
 - **Automated Backups** - Configurable MySQL backup service with retention
-- **Task Scheduler** - Built-in IPS4 cron service
+- **Task Scheduler** - Built-in IPS cron service
 - **Fresh Deploy Ready** - Auto-seeds setup files on first boot
 - **Configurable Data Path** - `DATA_DIR` env var for flexible storage location
 
@@ -21,7 +27,7 @@ Production-ready Docker Compose setup for Invision Community (IPS4) with MySQL 8
 ```bash
 # 1. Setup environment
 cp .env.example .env
-nano .env  # Set your passwords and DATA_DIR
+nano .env  # Set IPS_VERSION and your passwords
 
 # 2. Start (pulls pre-built images from ghcr.io)
 docker compose up -d
@@ -46,14 +52,14 @@ The stack runs on linux/amd64 only. The PHP image loads the x86-64 ionCube Loade
 | `db` | MySQL 8.4 | _(always)_ | 3306 |
 | `redis-init` | Redis data directory ownership fix | _(always)_ | - |
 | `redis` | Redis 7 | _(always)_ | 6379 |
-| `web-init` | Seeds IPS4 placeholder files on fresh deploy | _(always)_ | - |
-| `php` | PHP-FPM 8.2 with IPS4 extensions | _(always)_ | 9000 |
+| `web-init` | Seeds IPS placeholder files on fresh deploy | _(always)_ | - |
+| `php` | PHP-FPM 8.2 or 8.4 with IPS extensions | _(always)_ | 9000 |
 | `nginx` | Web server (HTTP only) | `http` | 80 |
 | `nginx-https` | Web server (HTTPS) | `https` | 80, 443 |
 | `certbot` | SSL certificate renewal | `https` | - |
 | `nginx-reload` | Daily nginx reload for cert pickup | `https` | - |
 | `db-backup` | Automated MySQL backups | `backup` | - |
-| `cron` | IPS4 task scheduler (runs every 60s) | `cron` | - |
+| `cron` | IPS task scheduler (runs every 60s) | `cron` | - |
 | `cloudflared` | Cloudflare Tunnel for external access | `tunnel` | - |
 | `cf-devmode` | Keeps Cloudflare dev mode enabled | `tunnel-devmode` | - |
 
@@ -67,7 +73,8 @@ The stack runs on linux/amd64 only. The PHP image loads the x86-64 ionCube Loade
 
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `DATA_DIR` | `/srv/docker-data/ips4` | Base path for all persistent volumes |
+| `IPS_VERSION` | `4` | Invision Community version, `4` or `5` (see above) |
+| `DATA_DIR` | `/srv/docker-data/ips4` or `ips5` | Base path for all persistent volumes |
 | `MYSQL_PASSWORD` | - | MySQL user password (required) |
 | `MYSQL_ROOT_PASSWORD` | - | MySQL root password (required) |
 | `HTTP_PORT` | `80` | HTTP port |
@@ -76,13 +83,13 @@ The stack runs on linux/amd64 only. The PHP image loads the x86-64 ionCube Loade
 | `DOMAIN` | `example.com` | Domain for SSL certificate |
 | `CERTBOT_EMAIL` | - | Email for Let's Encrypt notifications |
 | `CLOUDFLARE_API_TOKEN` | - | Cloudflare API token for DNS challenge |
-| `IPS_TASK_KEY` | - | IPS4 task key from ACP (for cron profile) |
+| `IPS_TASK_KEY` | - | IPS task key from ACP (for cron profile) |
 | `BACKUP_INTERVAL_HOURS` | `1` | Hours between database backups |
 | `BACKUP_RETENTION_DAYS` | `7` | Delete backups older than N days |
 
 ### PHP / PHP-FPM Tuning (optional)
 
-Baked defaults in `php/php.ini` and `php/www.conf` are production-ready for IPS4. Override at runtime by setting any of the vars below on the `php` service in a `compose.override.yaml` in the project root. A line in `.env` alone has no effect. Unset vars = baked defaults apply.
+Baked defaults in `php/php.ini` and `php/www.conf` are production-ready for IPS4 and IPS5. Override at runtime by setting any of the vars below on the `php` service in a `compose.override.yaml` in the project root. A line in `.env` alone has no effect. Unset vars = baked defaults apply.
 
 ```yaml
 services:
@@ -118,9 +125,31 @@ Overrides are written at container start to `zz-env.ini` / `zz-env.conf` which l
 
 ### PHP Version
 
-The stack ships **PHP 8.2 only**. The `php` image is pinned to `php:8.2-fpm-bookworm` and every build pulls the latest 8.2.x patch release. PHP 8.1 is no longer supported and there is no build-time switch; if you still have `PHP_VERSION` in your `.env`, remove it, it has no effect.
+`IPS_VERSION` decides the PHP version: 8.2 for IPS4 (`php:8.2-fpm-bookworm`), 8.4 for IPS5 (`php:8.4-fpm-bookworm`). Every build pulls the latest patch release. PHP 8.1 is no longer supported and there is no separate PHP switch; if you still have `PHP_VERSION` in your `.env`, remove it, it has no effect.
 
 Upgrading from an older 8.1 image: pull or rebuild (`docker compose pull php` or `docker compose build php cron`), then `docker compose up -d`. Check `/setup.php` or `/ips4.php` afterwards to confirm the running version.
+
+### IPS4 and IPS5 on One Server
+
+Both stacks can run at the same time, from two clones of this repository.
+
+1. Clone into two folders. Docker Compose uses the folder name as project name, so the names must differ:
+   ```bash
+   git clone https://github.com/Fundryi/ips4-docker-stack.git
+   git clone https://github.com/Fundryi/ips4-docker-stack.git ips5-docker-stack
+   ```
+2. Set the version and a free HTTP port in the `.env` of the second folder:
+   ```bash
+   IPS_VERSION=5
+   HTTP_PORT=8080
+   ```
+3. Run `docker compose` in the folder of the stack you want to change.
+
+The `https` profile needs ports 80 and 443, so only one stack per server can use it. Run the other one with the `http` profile, behind a reverse proxy that handles HTTPS or with the `tunnel` profile.
+
+Never point both stacks at the same `DATA_DIR`. Open the two sites under different host names: IPS4 and IPS5 use the same cookie names, and browsers share cookies between ports of one host.
+
+Each stack may use up to 16 GB RAM for MySQL (`mysql/my.cnf`) and 8 GB for Redis (`redis/redis.conf`). Lower both if the server has less. MySQL needs a rebuild after that: `docker compose up -d --build db`.
 
 ### Profiles
 
@@ -143,10 +172,10 @@ COMPOSE_PROFILES=http,tunnel,cron,backup
 |----------|-------------|
 | `CLOUDFLARE_TUNNEL_API_TOKEN` | CF API token (Account:Tunnel:Edit + Zone:DNS:Edit) |
 | `CLOUDFLARE_TUNNEL_TOKEN` | Pre-provisioned tunnel token (skips auto-provisioning) |
-| `CLOUDFLARE_TUNNEL_NAME` | Tunnel name (default: `ips4`) |
+| `CLOUDFLARE_TUNNEL_NAME` | Tunnel name (default: `ips4` or `ips5`) |
 | `CLOUDFLARE_TUNNEL_SUBDOMAIN` | Primary subdomain for DNS |
 | `CLOUDFLARE_TUNNEL_ZONE` | Cloudflare zone (domain) |
-| `CLOUDFLARE_TUNNEL_ORIGIN_HOST` | Origin Host header (must match IPS4 base_url) |
+| `CLOUDFLARE_TUNNEL_ORIGIN_HOST` | Origin Host header (must match IPS base_url) |
 | `CLOUDFLARE_TUNNEL_EXTRA_ROUTES` | Extra sub=service pairs, comma-separated |
 | `CF_DEVMODE_ZONE_ID` | Zone ID for dev mode watcher |
 | `CF_DEVMODE_API_TOKEN` | API token for dev mode (falls back to tunnel token) |
@@ -218,7 +247,7 @@ Then restart: `docker compose down && docker compose up -d`
 
 ## Cloudflare Tunnel
 
-Access your IPS4 instance externally without opening ports. The tunnel auto-provisions on first boot.
+Access your IPS instance externally without opening ports. The tunnel auto-provisions on first boot.
 
 **Priority:** `CLOUDFLARE_TUNNEL_TOKEN` (direct) > `CLOUDFLARE_TUNNEL_API_TOKEN` (auto-provision) > quick tunnel (random URL).
 
@@ -241,13 +270,13 @@ The tunnel service will create a named tunnel, configure ingress, and set up DNS
 
 ## Local Development (Windows)
 
-The base `compose.yaml` uses `DATA_DIR` (default `/srv/docker-data/ips4/`) for production servers. For local development on Windows, a `compose.override.yaml` remaps these to the local `./data/` directory instead.
+The base `compose.yaml` uses `DATA_DIR` (default `/srv/docker-data/ips4/` or `ips5/`) for production servers. For local development on Windows, a `compose.override.yaml` remaps these to the local `./data/` directory instead.
 
 ### How it works
 
 | | Production (Linux) | Local (Windows) |
 |---|---|---|
-| Data location | `DATA_DIR` (default `/srv/docker-data/ips4/`) | `./data/` in project dir |
+| Data location | `DATA_DIR` (default `/srv/docker-data/ips4/` or `ips5/`) | `./data/` in project dir |
 | Override file | Not present | `compose.override.yaml` |
 | Files editable via | Server filesystem | Windows Explorer / VS Code |
 | SSL setup | `./scripts/init-ssl.sh` | Not needed, use HTTP (step 2 below) |
@@ -327,14 +356,15 @@ COMPOSE_PROFILES=http
 docker compose up -d --build
 ```
 
-Your IPS4 files in `data/ips/` are now served directly. Open `http://localhost`.
+Your IPS files in `data/ips/` are now served directly. Open `http://localhost`.
 
-## IPS4 Installation
+## IPS Installation
 
-1. Extract IPS4 files to your data directory (`DATA_DIR/ips/` or `data/ips/` locally)
-2. On Linux, make the web server user the owner, otherwise the installer cannot write (put your `DATA_DIR` in the path):
+1. Extract the IPS files to your data directory (`DATA_DIR/ips/` or `data/ips/` locally)
+2. On Linux, make the web server user the owner, otherwise the installer cannot write. Run the line for your version, or put your own `DATA_DIR` in the path:
    ```bash
-   sudo chown -R 33:33 /srv/docker-data/ips4/ips
+   sudo chown -R 33:33 /srv/docker-data/ips4/ips   # IPS_VERSION=4
+   sudo chown -R 33:33 /srv/docker-data/ips5/ips   # IPS_VERSION=5
    ```
 3. Visit `http://yourdomain.com`
 4. Use these database settings:
@@ -343,7 +373,7 @@ Your IPS4 files in `data/ips/` are now served directly. Open `http://localhost`.
    - **User:** `ips`
    - **Password:** Your `MYSQL_PASSWORD`
 
-5. Enable Redis caching in AdminCP:
+5. Enable Redis in AdminCP (IPS4: System > Advanced Configuration > Caching, IPS5: System > Settings > Advanced Configuration > Data Storage):
    - **Host:** `redis`
    - **Port:** `6379`
 
@@ -366,7 +396,7 @@ ips4-docker-stack/
 ├── compose.override.yaml     # Local overrides - gitignored (see Local Development)
 ├── .env                      # Environment config (gitignored)
 ├── data/
-│   ├── ips/                  # IPS4 placeholder files (setup.php, index.html, ips4.php)
+│   ├── ips/                  # Placeholder files (setup.php, index.html, ips4.php)
 │   ├── mysql/                # MySQL data (gitignored)
 │   ├── redis/                # Redis data (gitignored)
 │   ├── ssl/                  # SSL certificates (gitignored)
@@ -376,22 +406,24 @@ ips4-docker-stack/
 │   └── cloudflared/          # Cloudflare Tunnel service (Dockerfile + entrypoint)
 ├── nginx/                    # Nginx configs (http.conf, https.conf.template)
 ├── php/                      # PHP-FPM Dockerfile & config
-├── mysql/                    # MySQL Dockerfile & config
+├── mysql/                    # MySQL Dockerfile & config, options per IPS version
 ├── redis/                    # Redis config
 └── scripts/                  # SSL init & helper scripts (Linux)
 ```
 
-> **Note:** On production Linux servers, persistent data lives at `DATA_DIR` (default `/srv/docker-data/ips4/`). Locally on Windows, `compose.override.yaml` remaps these to `./data/`.
+> **Note:** On production Linux servers, persistent data lives at `DATA_DIR` (default `/srv/docker-data/ips4/` or `ips5/`). Locally on Windows, `compose.override.yaml` remaps these to `./data/`.
 
 ## Troubleshooting
 
 | Issue | Solution |
 |-------|----------|
-| Default nginx page | Ensure IPS4 files are in your data directory's `ips/` folder |
+| Default nginx page | Ensure the IPS files are in your data directory's `ips/` folder |
 | 403 on fresh deploy | The `web-init` service seeds placeholder files automatically — check `docker compose logs web-init` |
 | Database connection failed | Check `docker compose ps db` and verify `.env` passwords |
 | SSL errors | Run `sudo bash scripts/fix-ssl.sh` to diagnose and fix |
 | SSL "No such authorization" | Run `sudo bash scripts/fix-ssl.sh` then `sudo bash scripts/init-ssl.sh` |
+| IPS5: AdminCP login shows the login page again | Sign in again. IPS5 saves the login after the redirect, on a fast local network the browser can be quicker |
+| `open …/mysql/ips6.yaml: no such file or directory` | `IPS_VERSION` in `.env` must be `4` or `5` |
 | Port in use | Change `HTTP_PORT` in `.env`. The `https` profile needs ports 80 and 443 |
 | Permission denied (IPS files) | Run `sudo chown -R 33:33 $DATA_DIR/ips/` (Linux) |
 | Permission denied (scripts) | Run `chmod +x scripts/*.sh` or use `bash scripts/...` |
