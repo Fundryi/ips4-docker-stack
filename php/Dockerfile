@@ -50,7 +50,7 @@ RUN curl -fSL "https://github.com/phpredis/phpredis/archive/refs/tags/${PHPREDIS
     && docker-php-ext-install -j"$(nproc)" /tmp/phpredis \
     && rm -rf /tmp/phpredis /tmp/phpredis.tar.gz
 
-# Install ionCube Loader (required for encoded XENNTEC app releases)
+# Install ionCube Loader (required for ionCube encoded apps)
 RUN curl -fSL https://downloads.ioncube.com/loader_downloads/ioncube_loaders_lin_x86-64.tar.gz -o /tmp/ioncube.tar.gz \
     && tar -xzf /tmp/ioncube.tar.gz -C /tmp \
     && loader="ioncube_loader_lin_$(php -r 'echo PHP_MAJOR_VERSION.".".PHP_MINOR_VERSION;').so" \
