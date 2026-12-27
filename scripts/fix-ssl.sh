@@ -14,7 +14,7 @@ set -e
 DATA_DIR="/srv/docker-data/ips4"
 
 if [ -f .env ]; then
-    export $(grep -v '^#' .env | grep -E '^DATA_DIR=.' | xargs 2>/dev/null) || true
+    export $(grep -v '^#' .env | grep -E '^(DATA_DIR|DOMAIN)=.' | xargs 2>/dev/null) || true
 fi
 [[ "$DATA_DIR" = /* ]] || DATA_DIR="$PWD/$DATA_DIR"
 
@@ -36,14 +36,19 @@ if [ ! -d "$DATA_DIR/ssl" ]; then
     exit 0
 fi
 
-# Check if certificates actually exist in live/
-if [ -d "$DATA_DIR/ssl/live" ] && [ -n "$(ls -A $DATA_DIR/ssl/live 2>/dev/null)" ]; then
+if [ -d "$DATA_DIR/ssl/live" ] && [ ! -r "$DATA_DIR/ssl/live" ]; then
+    echo "Error: cannot read $DATA_DIR/ssl/live. Run this script with sudo."
+    exit 1
+fi
+
+# Check if certificates actually exist in live/ (certbot also puts a README there)
+if [ -n "$(ls -d "$DATA_DIR"/ssl/live/*/ 2>/dev/null)" ]; then
     echo "==> Found existing certificates in $DATA_DIR/ssl/live/"
     ls -la "$DATA_DIR/ssl/live/"
     echo ""
 
-    # Find the domain directory
-    for domain_dir in "$DATA_DIR/ssl/live"/*/; do
+    # Find the domain directory, DOMAIN from .env first
+    for domain_dir in ${DOMAIN:+"$DATA_DIR/ssl/live/$DOMAIN/"} "$DATA_DIR/ssl/live"/*/; do
         if [ -d "$domain_dir" ]; then
             domain=$(basename "$domain_dir")
             echo "==> Found certificate for: $domain"
