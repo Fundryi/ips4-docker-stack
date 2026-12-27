@@ -274,7 +274,7 @@
                 </div>
                 <div class="step">
                     <h3>Configure Environment</h3>
-                    <p>Set secure passwords in your <code>.env</code> file:</p>
+                    <p>Set secure passwords in your <code>.env</code> file before the first start. MySQL keeps the first ones, changing them later in <code>.env</code> alone breaks the connection:</p>
                     <pre><code>MYSQL_PASSWORD=your_secure_password
 MYSQL_ROOT_PASSWORD=your_secure_root_password</code></pre>
                 </div>

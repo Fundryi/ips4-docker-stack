@@ -9,7 +9,7 @@ Production-ready Docker Compose setup for Invision Community 4 and 5 with MySQL 
 | `4` (default) | 4.7 | 8.2 | `php:ips4` | `/srv/docker-data/ips4` |
 | `5` | 5 | 8.4 | `php:ips5` | `/srv/docker-data/ips5` |
 
-Set `IPS_VERSION` in `.env` once, for a new site. It does not upgrade a site. Without the line the stack runs version 4. For version 5 MySQL runs without the binary log, everything else is the same. Both versions can run [on one server](#ips4-and-ips5-on-one-server).
+Set `IPS_VERSION` in `.env` once, for a new site. It does not upgrade a site: with `IPS_VERSION=5` a running IPS4 site shows error 500 on every page until you set it back to `4`. The data stays intact. Without the line the stack runs version 4. For version 5 MySQL runs without the binary log, everything else is the same. Both versions can run [on one server](#ips4-and-ips5-on-one-server).
 
 ## Features
 
@@ -422,7 +422,7 @@ ips4-docker-stack/
 | Database connection failed | Check `docker compose ps db` and verify `.env` passwords |
 | SSL errors | Run `sudo bash scripts/fix-ssl.sh` to diagnose and fix |
 | SSL "No such authorization" | Run `sudo bash scripts/fix-ssl.sh` then `sudo bash scripts/init-ssl.sh` |
-| IPS5: AdminCP login shows the login page again | Sign in again. IPS5 saves the login after the redirect, on a fast local network the browser can be quicker |
+| IPS5: AdminCP login shows the login page again | Sign in again. IPS5 saves the login after the redirect, on a fast local network the browser can be quicker. If you set your own `command` for `db`, add `--skip-log-bin` to it |
 | `open …/mysql/ips6.yaml: no such file or directory` | `IPS_VERSION` in `.env` must be `4` or `5` |
 | Port in use | Change `HTTP_PORT` in `.env`. The `https` profile needs ports 80 and 443 |
 | Permission denied (IPS files) | Run `sudo chown -R 33:33 $DATA_DIR/ips/` (Linux) |

@@ -1,4 +1,4 @@
-# The IPS version decides the PHP version, IPS 4 does not run on PHP 8.3 or newer
+# The IPS version decides the PHP version. IPS 4 fails on PHP 8.4 with error 500 on every page.
 ARG IPS_VERSION=4
 FROM php:8.2-fpm-bookworm AS ips4
 FROM php:8.4-fpm-bookworm AS ips5
